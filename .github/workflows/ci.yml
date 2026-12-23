@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    name: Repo & Secrets Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify LICENSE exists
+        run: |
+          if [ ! -f LICENSE ]; then
+            echo "::error::LICENSE file is missing"
+            exit 1
+          fi
+
+      - name: Block committed .env files
+        run: |
+          FOUND=$(git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$FOUND" ]; then
+            echo "::error::Forbidden .env files tracked in git: $FOUND"
+            exit 1
+          fi
+
+      - name: Basic private key check
+        run: |
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY' -- ':!.github/workflows/ci.yml'; then
+            echo "::error::Potential private key detected in tracked files"
+            exit 1
+          fi
+
+  node-checks:
+    name: Node Lint / Typecheck / Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check for package.json
+        id: pkg
+        run: |
+          if [ -f package.json ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "No root package.json yet — skipping Node checks until MVP scaffold lands."
+          fi
+
+      - name: Setup pnpm
+        if: steps.pkg.outputs.exists == 'true'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        if: steps.pkg.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install & verify
+        if: steps.pkg.outputs.exists == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run --if-present lint
+          pnpm run --if-present typecheck
+          pnpm run --if-present build
