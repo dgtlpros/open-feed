@@ -37,20 +37,27 @@ Read [`ARCHITECTURE.md`](./ARCHITECTURE.md) for the full technical design, video
 
 ---
 
-## Local Development (Standalone)
+## Local Development (Standalone — No API Keys Required)
 
-Open Feed is **100% standalone** and never requires access to private DGTL PROS infrastructure.
+Open Feed is **100% standalone** and never requires access to private DGTL PROS infrastructure. The starter workspace runs immediately on local mock data while standalone Supabase migrations are being wired up in issue `#1`.
 
 ```bash
 # 1. Fork the repo on GitHub, then clone your fork
 git clone https://github.com/<your-username>/open-feed.git
 cd open-feed
 
-# 2. Copy safe placeholder environment variables
-cp .env.example .env.local
+# 2. Install workspace dependencies (Node 22+ & pnpm 10)
+pnpm install
+
+# 3. Start the Next.js Web PWA locally
+pnpm dev
 ```
 
-> As `apps/web` and `packages/api` are scaffolded in our starter issues, `pnpm install && pnpm dev` will boot the local stack with Docker/local Postgres + test media stubs.
+- Open `http://localhost:3000` to swipe through free & paywalled preview clips, test creator Public/Locked tabs, and inspect the Open-Books modal.
+- Open `http://localhost:3000/?zivvi_install=1` to preview the `@zivvi/install` PWA install handoff banner.
+- Run verification checks before opening a PR: `pnpm lint && pnpm typecheck && pnpm build`.
+
+*(Optional: copy `.env.example` to `.env.local` once standalone Supabase & Stripe test integration lands.)*
 
 ---
 

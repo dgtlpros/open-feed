@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #09090b;
+  color: #fafafa;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-y: none;
+}
+
+.feed-snap {
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.feed-snap::-webkit-scrollbar {
+  display: none;
+}
+
+.feed-item {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
